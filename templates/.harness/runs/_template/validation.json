@@ -1,0 +1,6 @@
+{
+  "checks": [
+    { "what": "", "breakpoint": "desktop|tablet|mobile", "expected": "", "actual": "", "pass": false, "how": "measured via ..." }
+  ],
+  "result": "pass|fail"
+}
