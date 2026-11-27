@@ -6,40 +6,39 @@ Harness dùng chung cho các site Webflow dựng từ Figma (Webflow MCP + Desig
 
 | Lớp | Ở đâu | Chứa |
 |---|---|---|
-| Chung | `~/skills/webflow-harness` (repo này) | luật lõi, quality gates, bài học chung, vòng lặp harness, 3 skill + script, check tự động, workflow JS, template project |
-| Riêng | trong từng project | `CLAUDE.md`, `.claude/rules/<project>-rules.md` (ID, Figma, biến, thang chữ, component, mẫu Tablet, di sản), `docs/` (architecture, product, tasks, decisions, lessons riêng), `.harness/runs/` + `config.json` |
+| Chung | `~/skills/webflow-harness` (repo này) | luật lõi, quality gates, bài học chung, vòng lặp harness, 4 skill + script, check tự động, hook, workflow JS, template project |
+| Riêng | trong từng project | `CLAUDE.md`, `.claude/rules/<project>-rules.md` (ID, Figma, biến, thang chữ, component, mẫu Tablet, di sản), `docs/` (architecture, product, **inventory = kho tái sử dụng**, tasks, decisions, lessons riêng), `.harness/runs/` + `config.json` |
 
 ```
 webflow-harness/
-├── README.md              hướng dẫn (file này)
+├── README.md              tổng quan (file này)
+├── INSTALL.md             cài đặt, kết nối Webflow/Figma/trình duyệt, nối project, bàn giao, sự cố
 ├── CHANGELOG.md           lịch sử cải tiến lớp chung
-├── install.sh             symlink skill + nối check vào project + khởi tạo project mới
+├── install.sh             symlink skill + nối check vào project + khởi tạo project mới + --doctor
 ├── core/
-│   ├── webflow-rules.md   luật lõi §1–§12 (nạp qua @import trong CLAUDE.md của project)
-│   ├── quality-gates.md   12 gate bắt buộc trước khi báo xong (nạp qua @import)
+│   ├── webflow-rules.md   luật lõi §1–§14 (§14 CMS: đánh giá từng case, anh duyệt) (nạp qua @import trong CLAUDE.md của project)
+│   ├── quality-gates.md   14 gate bắt buộc (0–13) trước khi báo xong (nạp qua @import)
 │   ├── lessons.md         bài học dùng chung
 │   ├── harness-loop.md    vòng lặp + chỗ đặt fix cho 2 lớp
 │   ├── page-section-skeleton.md, animation-mastertimeline.md   khung JS section + animation
 │   └── webflow-mcp-speed-tips.md
-├── skills/                webflow-section-build (+ scripts Figma/ảnh/đo canvas), review-layout, fix-bug
-├── checks/                text-component, orphan-lines, stack-gaps, section-audit, trigger-selectors, stuck-elements (+ README)
+├── skills/                webflow-page-intake (nhận trang: quét → duyệt → plan → cập nhật kho), webflow-section-build (+ scripts Figma trang/section/ảnh/đo canvas), review-layout, fix-bug
+├── hooks/                 guard.mjs (PreToolUse: chặn grid placement, hỏi trước khi ghi trang/class bảo vệ, git push, rm -rf), stop-clean.mjs (Stop: gate 13)
+├── checks/                run-gates (chạy gộp + so mốc), text-component, nested-class, orphan-lines, stack-gaps, section-audit, trigger-selectors, stuck-elements (+ README)
 └── templates/             CLAUDE.md, .claude/rules/project-rules.md, docs/, .harness/
 ```
 
 ## Cài đặt
 
+Đầy đủ (máy mới, kết nối Webflow MCP + Designer bridge + Figma bridge, nối JS `?dev`, bàn giao, sự cố): **[INSTALL.md](INSTALL.md)**. Tóm tắt:
+
 ```bash
-~/skills/webflow-harness/install.sh <project-dir>         # project đã có
+git clone https://github.com/nqnduy/webflow-harness.git ~/skills/webflow-harness   # bắt buộc đúng đường dẫn này
+~/skills/webflow-harness/install.sh                       # symlink skill
+~/skills/webflow-harness/install.sh <project-dir>         # nối project có sẵn
 ~/skills/webflow-harness/install.sh --new <project-dir>   # project mới: chép template (không ghi đè)
+~/skills/webflow-harness/install.sh --doctor <project-dir> # kiểm máy + project, không sửa gì
 ```
-- Skill: symlink vào `~/.claude/skills/` (Claude Code tự đọc, như các repo skill khác ở `~/skills`).
-- Luật: `CLAUDE.md` của project nạp `@~/skills/webflow-harness/core/webflow-rules.md` và `quality-gates.md`.
-- Check: `<project>/.harness/checks` là symlink tới `checks/`. Dev server cần cho phép đọc ngoài root:
-  ```js
-  // vite.config.js
-  server: { fs: { allow: ['.', `${process.env.HOME}/skills/webflow-harness/checks`] } }
-  ```
-- Máy khác / người khác: clone repo về đúng `~/skills/webflow-harness` rồi chạy `install.sh`.
 
 ## Tự cải tiến
 Theo `core/harness-loop.md`: lỗi dùng chung → sửa ở đây + một dòng `CHANGELOG.md`; lỗi riêng site → sửa ở project. Lỗi bắt được bằng script → thêm vào `checks/` + gate.

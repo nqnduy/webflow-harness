@@ -2,7 +2,9 @@
 
 Luật hiện hành để dựng site Webflow từ Figma, dùng cho mọi project. Giá trị riêng của từng site (ID, file Figma, biến, bảng màu, thang chữ, component, mẫu Tablet, di sản) nằm ở **file luật project** (`.claude/rules/<project>-rules.md`), file đó thắng khi khác với lõi.
 
-**Quy trình dựng một section: skill `webflow-section-build`.** Kiểm trước khi báo xong: `core/quality-gates.md`.
+**Quy trình:** nhận trang mới → skill `webflow-page-intake` (quét cả trang, đối chiếu kho `docs/inventory.md`, anh duyệt quyết định component / layout / assets / CMS §14 / form / global / micro interaction / micro animation, lập plan) → từng section bằng skill `webflow-section-build` → gate → cập nhật kho để trang sau dùng lại. Sửa một section lẻ thì vào thẳng `webflow-section-build`.
+
+Kiểm trước khi báo xong: `core/quality-gates.md`.
 
 Phiên được tự cải tiến lõi, skill và check khi rút ra bài học mới: sửa thẳng vào mục liên quan, không thêm mục "lịch sử", ghi một dòng vào `CHANGELOG.md`. Bài học chỉ đúng cho một site → file luật project, không ghi vào lõi.
 
@@ -28,6 +30,7 @@ Phiên được tự cải tiến lõi, skill và check khi rút ra bài học m
 - kebab-case, `<trang>-<section>-<phần tử>[-<con>]`, tiền tố trang ngắn (danh sách tiền tố: luật project).
 - Hậu tố: `-wrap`, `-inner`, `-list`, `-item`, `-cms`, `-title`, `-desc`, `-label`, `-txt`, `-links`, `-btn`, `-ic`, `-img-wrap`, `-img`, `-bg`, `-logo`.
 - Combo trạng thái/thứ tự tên ngắn, không lặp tiền tố: `.active`, `.tab-N`, `.step-N`, `.logo-N`, `.first|second|third`, `.light`, `.flip`.
+- **Một class = một vai trò.** Không dùng lại class bọc tiêu đề section cho list, tiêu đề hay mô tả của item (`-title` section ≠ `-item-title` ≠ `-item-desc` ≠ `-list-wrap`). Class lồng trong chính nó → selector animation bắt nhầm (chữ tách 2 lần, kẹt ẩn), sửa một vai trò (max-width) làm hỏng vai trò khác. Kiểm: `checks/nested-class.js`.
 - Utility dùng chung không tiền tố. Không tạo class trùng kiểu `xxx 2`.
 - JS dùng `data-*`: `data-section="dark|light"`, `data-header`, `data-barba*`, `data-marquee="list|item"`, `data-filter`.
 
@@ -65,7 +68,8 @@ Global (instance) > div.body-inner
 - **Ngắt dòng (tiêu đề và chữ thường, mọi breakpoint):**
   - **Không để chữ mồ côi:** dòng cuối không được chỉ còn một từ.
   - **Ngắt theo cụm nghĩa, không ngắt giữa cụm:** "Meet the people behind / your certification", không ngắt thành "… behind your / certification". Tiếng Việt cũng vậy: "tao hình như / đang bị điên", không ngắt "tao hình / như đang bị điên".
-  - **Cách chỉnh:** đổi `max-width` trên div bọc chữ ở breakpoint đó (ưu tiên khớp chỗ ngắt dòng trong Figma). Không chèn `<br>` khi chỉ cần chỉnh cho một breakpoint. Class bọc nhiều câu dài ngắn khác nhau thì một `max-width` không sửa được hết: `.txt` có `text-wrap: pretty` (bật trên class chung), phần còn lại báo anh.
+  - **Cách chỉnh:** đổi `max-width` trên div bọc chữ ở breakpoint đó (ưu tiên khớp chỗ ngắt dòng trong Figma). Không chèn `<br>` khi chỉ cần chỉnh cho một breakpoint. Class bọc nhiều câu dài ngắn khác nhau thì một `max-width` không sửa được hết: `.txt` có `text-wrap: pretty` (bật trên class chung), phần còn lại báo anh. Dò `max-width` bằng cách thử từng bước 2px trong iframe ở đúng breakpoint, liệt kê mọi kiểu ngắt, chọn giữa khoảng cho ra kiểu đúng nghĩa; rem của site co giãn theo viewport thì đổi px → rem bằng `font-size` của `html` tại breakpoint đó.
+  - **`max-width` không sửa được** (dòng trước dài hơn dòng mồ côi nên thu hẹp không đẩy chữ xuống, thường gặp cả ở Desktop): nối cụm không được tách bằng khoảng trắng không ngắt (nbsp, `\u00A0`) trong chữ, vd `Allied Health Education`, `and offerings`. Chỉ nối cụm danh từ / tên riêng / cụm cuối câu; không nối cả câu.
   - **Kiểm:** `checks/orphan-lines.js` ở 1920 / 834 / 393 cho cả `.heading` và `.txt`, rồi xem lại bằng mắt xem có ngắt đúng nghĩa không.
 - **Weight** chỉ qua `fw-reg|med|semi|bold` (400/500/600/700). **Figma 550 → `fw-semi` (600).** `.txt` gốc = 400, không ghi `fw-reg`. Nhãn mono 500 → `label mono fw-med`. Heading weight theo combo cấp.
 - **Cỡ Mobile của `Text`:** lấy bậc theo Figma desktop (14 xs, 16 sm, 18 md, 20 lg, 24 xxl). Nếu Figma mobile ≠ cỡ Mobile mặc định của bậc, thêm đúng một combo: 12 → `fs-xs-mb`, 14 → `fs-sm-mb`, 16 → `fs-md-mb`, 18 → `fs-lg-mb`, 22 → `fs-xxl-mb` (vd desktop 16 / mobile 16 → `fs-sm fs-md-mb`). Cỡ khác bảng → hỏi anh. Thang chữ cụ thể: luật project.
@@ -111,7 +115,7 @@ Global (instance) > div.body-inner
   - FIXED khối chữ không khớp cột → `max-width` rem trên div bọc chữ; kiểm chỗ ngắt dòng.
 - Track lưới dùng `fr` / `calc` theo biến cột, không track rem. Lưới con tạo qua MCP luôn ghi `grid-template-rows: auto` (hoặc đúng số hàng).
 - So cột Figma: lấy **phần tử con rộng nhất** (thường là tiêu đề), không lấy khung bọc; luôn kiểm chỗ ngắt dòng sau khi đổi.
-- Lớp trang trí: absolute trong khối của nó, đơn vị % của cha (+ `aspect-ratio`); nội dung chữ/nút không absolute.
+- Lớp trang trí: absolute trong khối của nó, đơn vị % của cha (+ `aspect-ratio`); nội dung chữ/nút không absolute. Lớp xoay sát mép màn hình (blob) ở Mobile: bounding box sau khi xoay không được vượt viewport (trang rộng thêm vài px, nút menu header bị cắt) → kiểm `documentElement.scrollWidth` = viewport.
 - Lớp `absolute` trong khối có padding mới thêm ở một breakpoint (vd dải cuộn ngang Tablet có `padding-left`): `left` tính từ mép padding-box nên lệch đúng bằng padding → ghi `left` breakpoint đó = giá trị gốc + padding, đo lại mép.
 - Khối thò ra ngoài section (ảnh chồng lên section trên…): con của `container.grid`, `position: absolute` + Grid child theo cột Figma (vùng lưới thành khung chứa: `width 100%` = đúng N cột), `top` âm tính từ đầu container (= y Figma − padding-top section), `z-index` 2.
 - **Lớp xoay:** kích thước = `width/height` thật của node (không phải bounding box), `transform: rotate(<−rotation Figma>deg)`, tâm lấy từ giữa bounding box.
@@ -167,10 +171,40 @@ Global (instance) > div.body-inner
 - Gom nhiều action vào một call (20–40); đọc nhỏ (`include_properties` chỉ khi cần, `limit`, `scope`). Mẹo tốc độ: `core/webflow-mcp-speed-tips.md`.
 - Sửa attribute/setting phần tử cũ có thể báo `[Conflict] … component map`: đặt ngay lúc tạo phần tử, hoặc ghi nhiều key trong **một** `set_settings`.
 - **Ghi class khi Designer đang mở trang khác thì canvas không cập nhật** (canvas giữ giá trị cũ; anh sửa tiếp trên canvas cũ có thể ghi đè ngược). Trước khi ghi: `designer_tool switch_page` sang đúng trang; canvas vẫn cũ thì reload Designer và đo lại trong `#site-iframe-next`.
-- **CMS:** help text, tên field/collection viết **tiếng Anh**. Collection List qua MCP: `CMSCollection` → `set_settings` một lần `source` `{collectionId}` + `sort` `[{fieldSlug, direction}]` + `filters` `[{fieldSlug, operator, value}]`; DynamoItem làm template, bind ảnh bằng setting `assetId` (cms), chữ bằng prop `Content` của `Text` (`bindable` cms).
+- CMS qua MCP (Collection List, bind): §14.
 
 ## 12. Dựng trang mới bằng copy section
 
-1. Copy section từ trang mẫu; **nhân bản từng class** sang `<trang>-<s>-<phần tử>` với đúng giá trị `main`/`medium`/`small` (biến ghi lại bằng `variable_as_value`, bỏ grid placement của class); `set_style` phần tử sang class mới; class trang mẫu giữ nguyên.
-2. Chỉnh class mới theo Figma trang mới (Desktop + Mobile).
-3. Grid child theo phần tử không đi theo class: kiểm `#w-node` từng khối ở mọi breakpoint, đặt lại khi thiếu.
+Quy trình từng bước ở skill `webflow-section-build` (mục "Copy section từ trang mẫu"). Cốt lõi: nhân bản class sang tiền tố trang mới, không sửa class của trang mẫu.
+
+## 13. Dọn file tạm khi xong việc
+
+File sinh ra để phục vụ implement (spec/ảnh tham chiếu Figma theo section, `progress.md`, brief, bản dump design system, script debug, log tạm chèn vào code, file `.bak`, thư mục `/tmp/wf-fig`, `/tmp/wf-img`) **phải xoá khi task xong**, cùng lượt báo xong (anh chốt 2026-11-27).
+- Ghi vào chỗ tạm (`/tmp/wf-*`), không rải vào repo. Bắt buộc phải để trong repo thì gom một thư mục và nêu tên trong báo cáo.
+- Không xoá: code đang chạy (`src/`), docs/harness (`docs/`, `.harness/`, luật, skill), log do công cụ tự ghi (vd `design/figma*.jsonl` của bridge Figma), file luật project trỏ tới, build output tái tạo được (`dist/`).
+- Kết quả một lần đáng giữ (audit, đối chiếu) → chuyển vào `docs/archive/`, không để rời.
+- Kiểm: gate 13 (`core/quality-gates.md`).
+
+## 14. CMS: đánh giá từng case, anh duyệt
+
+CMS không mặc định làm sau UI, cũng không mặc định dùng cho mọi list. Khi lên bảng dựng một trang/section, **đánh giá từng khối nội dung** rồi đưa anh bảng đề xuất; anh **duyệt** (dựng CMS cùng lúc với UI) hoặc **từ chối** (dựng tĩnh). Không tự tạo collection khi chưa được duyệt.
+
+**Nên CMS khi có ít nhất một dấu hiệu:**
+- Trang template của collection (bài blog, chi tiết chương trình, hồ sơ…) → bắt buộc CMS.
+- Cùng dữ liệu xuất hiện ở **nhiều trang/section** (team member, testimonial, chương trình, đối tác, logo, thông tin liên hệ/giá dùng xuyên suốt).
+- Người sửa nội dung sẽ thêm/bớt/sửa thường xuyên, hoặc số mục sẽ tăng.
+- Cần lọc/sắp xếp/nhóm theo thuộc tính (category, leadership/mentors…).
+
+**Để tĩnh khi:** nội dung chỉ thuộc một section, ít thay đổi, cố định theo thiết kế (vd 3 bước quy trình, câu hero).
+
+**Bảng đề xuất gửi anh** (mỗi khối một dòng): khối/section · nội dung · đề xuất CMS / tĩnh · dấu hiệu (lý do) · collection mới hay dùng lại collection có sẵn (luật project liệt kê) · field chính · lọc/sắp xếp. Ghi quyết định của anh vào `docs/decisions/` hoặc luật project (collection có sẵn).
+
+**Dựng case được duyệt:**
+1. Tên collection, field, help text, chữ hướng tới người sửa nội dung viết **tiếng Anh**.
+2. Collection có sẵn dùng được thì dùng lại, không tạo trùng.
+3. Tạo collection + item (nhập nội dung từ Figma), publish item.
+4. Collection List giữ cấu trúc `-list` → `-item` + class như bản tĩnh. Qua MCP: `CMSCollection` → `set_settings` **một lần** gồm `source` `{collectionId}` + `sort` `[{fieldSlug, direction}]` + `filters` `[{fieldSlug, operator, value}]` (ghi riêng lẻ báo Conflict); DynamoItem làm template; bind ảnh bằng setting `assetId` (cms), chữ bằng prop `Content` của `Text` (`bindable` cms).
+5. Section có Collection List không chuyển thành component được (§6): class chung + copy/paste, JS chung ở `src/components/`.
+6. Kiểm như mọi section: layout 1920/834/393 với số item thật, selector JS/trigger (gate 8; Collection List thêm lớp `w-dyn-*`), animation (gate 9), `run-gates.js` không hồi quy.
+
+**Case bị từ chối:** dựng tĩnh theo dạng `-list` → `-item` cùng cấu trúc, để sau này chuyển CMS không phải dựng lại.

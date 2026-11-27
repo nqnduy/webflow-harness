@@ -2,5 +2,10 @@
   "site": "https://<site>.webflow.io",
   "pages": { "home": "/" },
   "newPages": [],
-  "textComponentAllow": ""
+  "textComponentAllow": "",
+  "protected": {
+    "note": "trang/class chỉ sửa khi anh yêu cầu đúng chỗ (hooks/guard.mjs hỏi trước khi ghi)",
+    "pages": {},
+    "classPrefixes": []
+  }
 }

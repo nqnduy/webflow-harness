@@ -53,6 +53,11 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 - **`space-between` trong cột:** Tablet cột thấp thì khối dính nhau. *Tablet chuyển `flex-start` + gap.* (§8)
 - **Collage thẻ chồng ở Tablet:** padding chia 1.618 nhưng vùng chồng scale theo khung → chữ lọt vào vùng chồng; mép trái/phải lệch vì `left` âm. *Giữ padding Desktop, hai mép bằng nhau.* (§10)
 - **Tự nghĩ bố cục Tablet thay vì theo trang anh đã làm** (ACT: anh nhắc 3 lần; lấy nhầm trang do phiên làm làm mẫu). *Đo trang mẫu Tablet ghi trong luật project ở 834 rồi chép y hệt.* (§10)
+- **Khoảng chữ Tablet bị chia ÷1.618 sót ở 11 class trên 5 trang** dù đã có luật (ACT run-010): gate 5 cũ đo hộp phần tử nên báo hàng trăm cặp nhiễu (path SVG, dòng split, hàng list), không ai đọc nổi. *Đo khoảng giữa glyph và so với Desktop (`stack-gaps.js` `compare`); sửa Tablet = giá trị Desktop, ghi luôn Mobile nếu Mobile đang kế thừa.* (§10, gate 5)
+- **Một class dùng cho 4 vai trò** (ACT `cer-who-title`: tiêu đề section, bọc list, tiêu đề + mô tả item) → tiêu đề item bị split 2 lần, kẹt ẩn ở Tablet/Desktop; sửa chữ mồ côi bằng max-width trên class đó làm list Mobile hẹp 280px. *Một class một vai trò; `nested-class.js`; trước khi đặt max-width lên class, đếm số phần tử dùng nó.* (§3)
+- **Instance `Text` thừa còn nội dung mặc định "Text"** sau đợt chuyển chữ hàng loạt. *Sau mỗi đợt chèn instance, quét trang live tìm `[data-wf--text--variant]` có chữ đúng bằng "Text".*
+- **Blob xoay ở Mobile làm trang rộng thêm 7px** (bounding box sau xoay vượt viewport). *Kiểm `scrollWidth` = viewport ở 393.* (§8)
+- **Đo animation trên tab nền** → mọi phần tử báo kẹt (rAF bị dừng). *Front tab trước khi đo.* (gate 9)
 - **Tablet bug do anh phát hiện, không phải phiên** (ACT run-007). *Screenshot mọi section ở 834/393 trước khi báo xong.* (gate 7)
 
 ## 6. Component và tái sử dụng
@@ -62,7 +67,7 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 - **Sửa component mặc định ảnh hưởng trang cũ.** *Chỉ sửa combo riêng của trang mới.* (§6)
 - **Class thừa còn sót khi copy section.** *Dọn sau khi copy.* (§6, §12)
 - **Ghi class khi Designer đang ở trang khác → canvas giữ giá trị cũ, anh thấy layout sai.** *`switch_page` trước khi ghi; canvas cũ thì reload Designer.* (§11, gate 1)
-- **CMS help text viết tiếng Việt.** *Tiếng Anh.* (§11)
+- **CMS help text viết tiếng Việt.** *Tiếng Anh.* (§14)
 
 ## 7. Animation
 - **Thiếu counter ở các số thống kê.** *`CountUp` cho mọi stat*; không đếm số bước ("01") và giá tiền.
@@ -91,3 +96,9 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 - Kiểm đang dùng MCP hay trình duyệt; anh cần thấy MCP Bridge App mở trong Webflow.
 - Bug anh báo ở một chỗ → *quét và sửa cùng loại lỗi trên mọi trang mới, mọi breakpoint*, không chỉ chỗ trong ảnh.
 - Tự cập nhật lõi/luật project/skill/check sau mỗi bài học; không nhắc tên dự án khác trong luật project.
+- **Tab Designer ở nền → MCP Designer báo "Unable to connect"; tab đo ở nền → rAF dừng.** Hai tab không cùng ở mặt trước được. *Ghi style: `tabs_select` tab Designer (chưa nối lại thì mở lại link `?pageId=…&app=…`, chờ ~15s); đo: `tabs_select` tab đo. Đổi tab trước mỗi bước.*
+- **Debug "hero kẹt" ~20 lệnh trước khi kiểm rAF** (ACT Certification: tab Designer tự quay lại mặt trước khi đang đo). *Mọi kết luận "kẹt" phải kèm rAF `ok`; `stuck-elements.js` giờ tự kiểm và trả `error`. Sau mỗi lần dùng Designer, `tabs_select` lại tab đo và tải lại trang.* (gate 9)
+- **Lỗi animation "thỉnh thoảng" không tái hiện được** (ACT B2B: 1/2 lần tải lạnh không reveal) → thường do lần đo đó tab ở nền. *Tái hiện ít nhất 3 lần tải lạnh với tab ở mặt trước (cuộn từng bước và cuộn nhanh) trước khi sửa code; không tái hiện → ghi known-issues, không đoán sửa.* (gate 9)
+- **Figma MCP chính thức hết lượt gọi (gói Starter).** *Đọc Figma bằng `figma.sh exec-js` (bridge); bridge báo "Unable to establish connection" lần đầu thì chạy lại.*
+- **Style của variant component trên combo class** (vd variant `Heading` của `Text` ghi đè `display-xl` ở Mobile) không đọc/ghi được qua `get/set_variant_styles` (chỉ nhận class gốc). *Kiểm bằng CSS live (`:where(.w-variant-…)`). Không mở component để sửa (ACT `Text` có 1160 instance, trong component view chuỗi class của Class prop không hiện). Thêm combo `-mb` nối dài chuỗi (`.txt.heading.display-xl.display-xl-mb`, 4 class thắng 3 class của variant) rồi thêm vào Class prop của đúng instance (§5 "Cỡ Mobile của Heading").*
+- **Tiêu đề mồ côi mà `max-width` không sửa được** (dòng trước dài hơn dòng cuối, ACT B2B IWU cả Desktop). *Nối cụm bằng nbsp trong chữ (§5).*

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|mcp__.+__data_.+)$",
+        "hooks": [{ "type": "command", "command": "node \"$HOME/skills/webflow-harness/hooks/guard.mjs\"" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"$HOME/skills/webflow-harness/hooks/stop-clean.mjs\"" }]
+      }
+    ]
+  }
+}

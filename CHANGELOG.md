@@ -2,6 +2,46 @@
 
 Mỗi lần sửa lớp chung: ngày, gì đổi, vì sao (run/feedback gốc). Mới nhất ở trên.
 
+## 2026-11-27 — Nhận trang: quét, duyệt, plan, vòng đời tái sử dụng
+- `skills/webflow-page-intake` (mới): quét cả trang Figma Desktop + Mobile → đối chiếu kho → bảng section × 8 mặt (component, layout, assets, CMS, form, global, micro interaction, micro animation; R/E/N) → danh sách quyết định đánh số để anh duyệt → plan trang → dựng bằng `webflow-section-build` → cập nhật kho. Anh yêu cầu: không chỉ xong UI mà dùng lại trang cũ, scalable, tạo vòng đời tái sử dụng cho trang mới.
+- `scripts/figma-page.{sh,js}` (mới): mỗi section tiêu đề, chiều cao, component Figma × n, ảnh/vector, khối lặp, form, prototype interaction; tự đi xuống lớp bọc duy nhất.
+- `templates/docs/inventory.md` (mới): kho tái sử dụng (component, mẫu section, CMS, global, form, JS, micro interaction/animation, asset; trạng thái stable/review/legacy).
+- Kho dựng theo số đo: lần đầu điền kho ACT từ trí nhớ sai 5 dòng (Section Testimonial ghi 5 trang, thật 2; Steps/Statistics Card/Career Benefit chỉ Home) → skill thêm đoạn quét class live + `instanceCount`.
+- Gate 0 (plan trang đã duyệt); luật lõi đầu file ghi quy trình intake → section → gate → cập nhật kho; harness-loop thêm hàng "kho"; README/INSTALL/template CLAUDE.md theo.
+
+## 2026-11-27 — CMS: đánh giá từng case, anh duyệt
+- `core/webflow-rules.md` §14 (mới) gom luật CMS (trước rải ở §6, §11): dấu hiệu nên CMS (template collection, dữ liệu dùng lại nhiều trang, cập nhật thường xuyên, cần lọc/sắp xếp) / để tĩnh; bảng đề xuất gửi anh duyệt hoặc từ chối; case duyệt dựng CMS **cùng lúc** với UI; case từ chối dựng tĩnh dạng list/item. Đầu file trỏ bước đánh giá. Anh làm rõ: không phải "ít dùng", cũng không phải luôn làm sau UI.
+- Skill `webflow-section-build` §2: bước đánh giá CMS + chờ duyệt.
+
+## 2026-11-27 — Permissions + Evaluation tự động (đối chiếu 6 thành phần harness)
+- `hooks/guard.mjs` (mới, PreToolUse): deny ghi `grid-column/row/area` qua MCP; ask khi ghi vào trang/class trong `.harness/config.json → protected`, `git push`, `rm -rf` ngoài `/tmp`. Cơ chế chung, dữ liệu bảo vệ ở project (ACT: Home/B2B).
+- `hooks/stop-clean.mjs` (mới, Stop): gate 13 tự động, chặn dừng một lần khi còn file tạm/log debug (`stop_hook_active` tránh lặp).
+- `templates/.claude/settings.json` (mới) + `install.sh` chép khi project chưa có, doctor kiểm 2 hook + `protected`; template config có `protected` rỗng.
+- `checks/run-gates.js` (mới): gate 3, 4, 6, 9 một lệnh + so mốc `.harness/baselines/<key>.json` (báo `regressions`).
+- `core/harness-loop.md`: hàng "luật cần chặn → hooks/ + dữ liệu ở project"; mục "Rà memory" sau mỗi đợt lớn. Luật: dữ liệu riêng site không nằm ở lớp chung.
+- `core/webflow-rules.md` §12 rút còn trỏ tới skill; quy trình copy section chuyển vào `webflow-section-build`.
+
+## 2026-11-27 — hướng dẫn cài đặt, bàn giao
+- `INSTALL.md` (mới): yêu cầu máy, lấy repo, kết nối Webflow MCP (connector/MCP server), Designer bridge, Figma bridge `figma-agent`, Figma MCP chính thức, trình duyệt đo; nối project (installer, Vite `fs.allow`, loader `config.js` + `?dev`, điền luật/config); checklist chuyển máy/bàn giao; bảng sự cố (401, Designer, rAF, broker log, profile…).
+- `install.sh`: thêm `--doctor` (kiểm máy + project, không sửa gì), hỗ trợ `CLAUDE_CONFIG_DIR`, cảnh báo khi repo không ở `~/skills/webflow-harness`, tự thêm `.harness/checks` vào `.gitignore`, `--new` tạo `docs/tasks/completed` + `docs/archive`, chạy doctor sau khi cài.
+- `README.md`: cây thư mục cập nhật (§1–§13, 13 gate, nested-class, INSTALL.md), mục cài đặt trỏ INSTALL.md.
+
+## 2026-11-27 — sửa Home/B2B sau audit
+- `skills/webflow-section-build/scripts/figma.sh`: chạy figma-agent từ `/tmp/wf-fig` (tham số tương đối đổi sang tuyệt đối) để log `design/figma*.jsonl` không rơi vào repo. Log do **broker** ghi theo thư mục lúc broker khởi động → broker cũ phải tắt một lần mới có tác dụng.
+- `core/webflow-rules.md` §13 (mới) + gate 13: dọn file tạm phục vụ implement khi xong task (anh yêu cầu sau khi repo ACT tích ~19M spec/ảnh/brief đã xong việc). Skill `webflow-section-build` thêm bước dọn.
+- `core/webflow-rules.md` §5: cách dò `max-width` (thử từng 2px trong iframe, đổi px → rem theo `html` font-size); khi `max-width` không sửa được thì nối cụm bằng nbsp.
+- `checks/stuck-elements.js`: `run()` thành async, tự kiểm rAF trước; tab đo ở nền → trả `error` thay vì danh sách kẹt giả (ACT: hero Certification báo kẹt 18 phần tử vì tab Designer quay lại mặt trước giữa chừng; em mất ~20 lệnh debug).
+- `checks/nested-class.js`: tiền tố mặc định lấy từ class các section trên trang (bỏ class tiện ích như `display-contents`, trước báo nhầm ở Home).
+- `core/lessons.md` §9: đổi tab Designer/tab đo, tái hiện lỗi "thỉnh thoảng" ≥3 lần trước khi sửa, Figma MCP hết lượt → bridge, style variant trên combo không qua MCP được.
+
+## 2026-11-26 — audit 7 trang ACT (run-010)
+- `checks/stack-gaps.js`: viết lại. `textGaps()` đo khoảng giữa glyph của các khối chữ liền nhau (bỏ SVG, dòng split, phần bị thu gọn), `compare()` báo cặp co dưới 60% Desktop và < 12px. Bản cũ đo hộp phần tử: ~250 cặp nhiễu/7 trang, che mất 11 lỗi thật.
+- `checks/stuck-elements.js`: bỏ qua phần tử bên trong SVG (trạng thái UI như mũi tên slider bị mờ).
+- `checks/text-component.js`: nhãn Webflow Form (`label`, `.w-form-label`) hợp lệ.
+- `checks/README.md`, gate 9: tab đo phải ở mặt trước (tab nền dừng rAF → báo kẹt sai); tách cuộn và chạy check thành 2 lệnh (giới hạn 45s).
+- `core/quality-gates.md` gate 5 đổi sang so khoảng chữ với Desktop. `core/lessons.md` +2 bài.
+- `checks/nested-class.js` (mới, gate 3): class lồng trong chính nó. `stuck-elements.js` báo dòng split còn ẩn (trước bị lọc vì `visibility:hidden`, làm lọt lỗi `cer-who`). Luật §3 "một class = một vai trò", §8 blob xoay không vượt viewport Mobile. README: cách chụp tránh ảnh trễ khung. Lessons +3.
+
 ## 2026-11-26 — tách khỏi ACT (v1)
 - Tách harness của project ACT thành 2 lớp: lớp chung này (`~/skills/webflow-harness`) + lớp riêng trong từng project.
 - `core/webflow-rules.md`: luật lõi §1–§12 lấy từ `act/.claude/rules/webflow-rules.md` (giữ số mục); dữ liệu riêng ACT chuyển sang `act/.claude/rules/act-rules.md` (P0–P7). Bổ sung vào lõi các luật trước đây chỉ nằm trong lessons/skill: ngắt dòng cho cả `.txt` + `text-wrap: pretty`, chữ không có div bọc, absolute trong dải cuộn Tablet, Designer phải mở đúng trang trước khi ghi class, CMS tiếng Anh + cách tạo Collection List qua MCP, giữ Desktop cho gap giữa khối chữ và padding collage ở Tablet, trang mẫu Tablet do anh làm.

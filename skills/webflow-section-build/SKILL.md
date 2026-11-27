@@ -7,6 +7,8 @@ description: Dựng hoặc sửa một section trang Webflow từ Figma (mọi p
 
 Luật: lõi `~/skills/webflow-harness/core/webflow-rules.md` + luật project `.claude/rules/<project>-rules.md` (ID, Figma, biến, thang chữ, component, mẫu Tablet). Kiểm trước khi báo xong: `~/skills/webflow-harness/core/quality-gates.md`. Bài học: `~/skills/webflow-harness/core/lessons.md` + `docs/memory/lessons.md` của project. Skill này là quy trình + script. Script ở `~/skills/webflow-harness/skills/webflow-section-build/scripts/`.
 
+**Nhận cả trang mới:** chạy skill `webflow-page-intake` trước (quét trang, anh duyệt quyết định, plan); skill này dựng từng section theo plan đó.
+
 Được tự cải tiến skill, lõi và luật project khi rút ra bài học mới; sửa thẳng, giữ gọn, ghi một dòng `CHANGELOG.md` khi sửa lớp chung.
 
 ## 1. Đọc Figma (không bỏ bước nào)
@@ -36,6 +38,8 @@ Mask (`MASK`): chuẩn hoá path về 0–1 (chia cho w/h) rồi so số với c
 Mỗi khối: class `<trang>-<s>-<phần tử>` | cha | `grid-column`/hàng Desktop + Mobile (`2 / -2` hoặc theo cột; tràn x = 0 rộng 1920 → `1 / -1`; nền phủ cả section gồm vùng padding → con của `section`, ngoài container: rules §4) | width theo FILL/HUG/FIXED (rules §8) | chữ: Variant + Class (rules §5, combo `-mb`) | màu → biến (rules §2) | component dùng chung có sẵn nào dùng được (rules §6). Khối lặp riêng của section → copy phần tử, không tạo component mới.
 
 Dải chéo ở đáy section trước → `section-edge` ở đầu section này + chuyển padding (rules §4).
+
+**CMS (rules §14):** đã quyết ở plan trang (`webflow-page-intake`) thì làm theo; sửa section lẻ thì mỗi khối nội dung đánh giá CMS hay tĩnh (template collection, dùng lại nhiều trang, cập nhật thường xuyên, cần lọc/sắp xếp). Có khối nên CMS → gửi anh bảng đề xuất, **chờ duyệt/từ chối** rồi mới dựng khối đó; khối khác dựng tiếp.
 
 ## 3. Dựng bằng Webflow MCP
 
@@ -86,9 +90,17 @@ Designer đang mở component (anh đang sửa) → dừng, hỏi anh.
 3. Làm cả Desktop và Mobile (canvas Mobile rộng 640 → hệ số 393/640 đã tính trong script).
 4. **Bắt buộc:** chạy các quality gate liên quan trong `~/skills/webflow-harness/core/quality-gates.md` (tối thiểu: 1 đồng bộ Designer, 3 text-component, 4 ngắt dòng, 7 screenshot 834/393, 11 publish + live). Chưa qua gate thì chưa được báo xong (ACT run-009).
 
+## Copy section từ trang mẫu (trang mới cùng dạng, rules §12)
+
+1. Copy section từ trang mẫu; **nhân bản từng class** sang `<trang>-<s>-<phần tử>` với đúng giá trị `main`/`medium`/`small` (biến ghi lại bằng `variable_as_value`, bỏ grid placement của class); `set_style` phần tử sang class mới; class trang mẫu giữ nguyên.
+2. Chỉnh class mới theo Figma trang mới (Desktop + Mobile).
+3. Grid child theo phần tử không đi theo class: kiểm `#w-node` từng khối ở mọi breakpoint, đặt lại khi thiếu.
+
 ## 7. Báo lại
 
 - Nếu phải làm lại, hoặc anh báo sai: mở harness run trong `.harness/runs/` của project (vòng lặp: `~/skills/webflow-harness/core/harness-loop.md`).
+
+Dọn file tạm (rules §13, gate 13): xoá `/tmp/wf-fig`, `/tmp/wf-img` của section, log debug, file `.bak`.
 
 Ngắn: đã dựng gì, số lệch còn lại và lý do (thường do component dùng chung), việc anh cần làm (Grid child chưa đặt được). Publish Webflow rồi kiểm tra trang live.
 

@@ -14,6 +14,7 @@ Luật riêng project: `.claude/rules/<project>-rules.md` (tự nạp, thắng l
 | Bài học dùng chung | `~/skills/webflow-harness/core/lessons.md` |
 | Bài học riêng | `docs/memory/lessons.md`, `docs/memory/known-issues.md` |
 | Project | `docs/architecture.md`, `docs/product.md` |
+| Kho tái sử dụng | `docs/inventory.md` (đọc trước khi nhận trang mới, cập nhật sau mỗi trang) |
 | Task | `docs/tasks/active.md`, `docs/tasks/completed/` |
 | Quyết định | `docs/decisions/NNN-*.md` |
 | Đánh giá | `.harness/runs/`, `.harness/checks/` (→ lớp chung), `.harness/config.json` |

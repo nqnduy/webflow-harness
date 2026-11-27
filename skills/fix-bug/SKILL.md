@@ -19,3 +19,4 @@ description: Fix a visual, layout, responsive, animation or interaction bug on a
 7. **Open a harness run** in `.harness/runs/` (see `.harness/README.md`): evidence, root cause, the 6 questions, and the harness fix set to `Proposed`.
 8. **Record the lesson** (mistake → prevention): reusable on other sites → `~/skills/webflow-harness/core/lessons.md` (and `core/webflow-rules.md` if it is a rule, `checks/` if a script can catch it, one line in `CHANGELOG.md`); this site only → `docs/memory/lessons.md` / `.claude/rules/<project>-rules.md`. If it is unfixed, add it to `known-issues.md`.
 9. **Run the relevant quality gates** (`~/skills/webflow-harness/core/quality-gates.md`) and report which ran, with numbers.
+10. **Dọn file tạm** (rules §13, gate 13): log debug, file `.bak`, ảnh/spec trong `/tmp/wf-*` do lần sửa này sinh ra.

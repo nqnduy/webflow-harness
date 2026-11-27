@@ -33,7 +33,11 @@ runs/run-NNN-<slug>/
 | Bước thiếu/sai trong quy trình | `skills/*/SKILL.md`, `core/*.md` | — |
 | Bài học chưa thành luật | `core/lessons.md` | `docs/memory/lessons.md` |
 | Kiểm tự động | `checks/*` + dòng trong `core/quality-gates.md` | `.harness/config.json` (tham số) |
+| Luật bắt buộc dễ quên (cần chặn, không chỉ nhắc) | `hooks/*` (cơ chế) | `.harness/config.json` (dữ liệu: trang/class được bảo vệ) |
+| Thứ dùng lại được giữa các trang (component, mẫu section, CMS, JS, animation) | template `templates/docs/inventory.md` | `docs/inventory.md` (kho) |
 | Chỉ sửa code | — | ghi vào run |
+
+Dữ liệu riêng của một site (ID trang, tên class, trang không được sửa) **không bao giờ** nằm ở lớp chung: lớp chung chỉ có cơ chế đọc cấu hình project.
 
 Sửa lớp chung → thêm một dòng vào `CHANGELOG.md` (ngày, gì đổi, run gốc). Lỗi phát hiện được bằng script thì viết script thay vì thêm câu luật.
 
@@ -43,3 +47,10 @@ Sửa lớp chung → thêm một dòng vào `CHANGELOG.md` (ngày, gì đổi, 
   - không tái phát → `Accepted`;
   - tái phát hoặc gây lỗi mới → `Rejected`, ghi lý do và gỡ fix.
 - Anh bác fix → `Rejected`, gỡ phần sửa ở luật/skill.
+
+## Rà memory (sau mỗi đợt lớn: audit, release, chuyển máy)
+1. `docs/tasks/active.md`: chỉ còn việc mở; việc xong chuyển `completed/`.
+2. `docs/memory/known-issues.md`: mục đã sửa → xoá (ghi ở completed); mục còn → kiểm lại còn đúng không.
+3. Bài học (`core/lessons.md`, `docs/memory/lessons.md`): gộp bài trùng; bài đã thành luật/check → rút gọn còn 1 dòng trỏ `§`/gate.
+4. Luật project: ID, URL, subdomain còn đúng (vd đổi subdomain → sửa P0 + `.harness/config.json`).
+5. `.harness/README.md`: run `Proposed` có task mới chạm khu vực → chạy `Verify`, chuyển `Accepted`/`Rejected`.
