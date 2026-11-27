@@ -37,7 +37,7 @@ Phiên được tự cải tiến lõi, skill và check khi rút ra bài học m
 ## 4. Khung trang và section
 
 ```
-Global (instance) > div.body-inner
+Body.body > Global (instance) + div.body-inner
 ├─ div.header > Header (instance, variant Dark/Light)
 └─ div.main[data-barba=wrapper] > div.main-inner[data-barba=container, data-barba-namespace=<trang>, data-header=dark]
    ├─ HtmlEmbed.page-css.embed-css
@@ -45,6 +45,7 @@ Global (instance) > div.body-inner
    ├─ div.<trang>-cta-wrap > Section CTA
    └─ div.<trang>-footer > Footer
 ```
+- **Body element luôn có class `body`** (cùng tên với trang mẫu của site). Trang tạo mới qua MCP/Designer có Body trống class → gắn ngay khi tạo trang. JS dùng `.body` để khoá cuộn khi mở menu và nhả khoá cuộn lúc tải trang; thiếu class thì trang vẫn cuộn sau menu. Check: `run-gates` → `bodyClass`.
 - Con trực tiếp của `section`: `container.grid`, `section-edge`, và lớp nền/trang trí **phủ cả section** (absolute, `inset 0` hoặc theo %). Còn lại nằm trong `container.grid`.
 - Nền/ảnh tràn: **xem design để quyết**, không có mặc định:
   - Phủ cả section, gồm cả vùng padding trên/dưới của section → con của `section` (ngoài container), vd `b2b-partner-bg`.

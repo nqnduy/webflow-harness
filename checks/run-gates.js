@@ -1,5 +1,5 @@
 // Chạy gộp các gate đo được trong trình duyệt cho trang đang mở, ở viewport hiện tại, rồi so với mốc lần trước.
-//   gate 3  text-component + nested-class (HTML live của trang)
+//   gate 3  text-component + nested-class + bodyClass (HTML live của trang)
 //   gate 4  orphan-lines (tiêu đề + chữ)
 //   gate 6  section-audit (tràn ngang, lấn section sau)
 //   gate 9  stuck-elements (cần đã cuộn hết trang, tab ở mặt trước)
@@ -15,12 +15,13 @@ const load = (f) => import(`${base}${f}?${Date.now()}`);
 
 export async function runGates({ allow = '', harness = '', slug = location.pathname, baseline = true } = {}) {
    const width = innerWidth;
-   const key = `${slug.replace(/^\/|\/$/g, '') || 'home'}@${width >= 992 ? 'desktop' : width >= 768 ? 'tablet' : 'mobile'}`;
+   const key = `${slug.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home'}@${width >= 992 ? 'desktop' : width >= 768 ? 'tablet' : 'mobile'}`;
    const live = new DOMParser().parseFromString(await (await fetch(slug, { cache: 'no-store' })).text(), 'text/html');
    const [tc, nc, ol, sa, se] = await Promise.all(['text-component.js', 'nested-class.js', 'orphan-lines.js', 'section-audit.js', 'stuck-elements.js'].map(load));
 
    const stuck = await se.run(document);
    const details = {
+      bodyClass: live.body.classList.contains('body') ? [] : [`<body class="${live.body.className}">: thiếu class body (rules §4)`],
       textComponent: tc.audit(live, { allow }),
       nestedClass: nc.audit(live),
       orphans: ol.run(document).filter((x) => x.orphan).map((x) => `${x.section}: ${x.lines.join(' | ')}`),

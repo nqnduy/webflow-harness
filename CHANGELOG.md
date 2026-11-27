@@ -2,6 +2,10 @@
 
 Mỗi lần sửa lớp chung: ngày, gì đổi, vì sao (run/feedback gốc). Mới nhất ở trên.
 
+## 2026-11-27 — Body có class `body`
+- `core/webflow-rules.md` §4: Body element luôn có class `body`; cây khung trang bắt đầu từ `Body.body`. `run-gates` thêm `bodyClass`; skill page-intake nhắc lúc tạo trang. ACT: anh thấy các trang em tạo (PMC, Certification, About) có Body không class; JS khoá cuộn khi mở menu dùng `.body` nên trên các trang đó trang sau menu vẫn cuộn.
+- `run-gates`: key mốc đổi `/` thành `_` (trang trong folder, vd `/program/x` → `program_x@desktop.json`), trước đó sinh đường dẫn thư mục con không lưu được.
+
 ## 2026-11-27 — Chuyển máy không gãy, ghi phiên bản check
 - `hooks/session-start.mjs` (mới, SessionStart): tự nối `.harness/checks`, tự link skill thiếu, báo `webflow-harness @ <commit>`, nhắc `npm install` / harness chưa push. Anh muốn sang máy khác chỉ tải skill + pull project là làm tiếp; trước đó quên `install.sh <project>` thì mọi check 404.
 - `templates/.claude/settings.json`: thêm SessionStart; guard/stop-clean tự bỏ qua khi máy chưa có harness (thay vì lỗi mỗi lệnh).

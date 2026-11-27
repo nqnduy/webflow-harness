@@ -66,7 +66,7 @@ Ghi vào `docs/tasks/active.md` (một mục cho trang):
 - Thứ tự: phần dùng chung trước (component/variant mới, collection được duyệt, clipPath/asset, theme/biến) → section theo thứ tự trang → JS module trang (theo `core/page-section-skeleton.md`, animation `core/animation-mastertimeline.md`) → gate cả trang.
 - Mỗi section: cách làm (copy từ `<trang>` / dựng mới), component, CMS, asset, JS helper, lưu ý responsive.
 - Rủi ro + câu hỏi còn mở.
-- Webflow: tạo trang (slug, tiền tố class luật P2), thêm vào `.harness/config.json` (`pages`) và luật P0.
+- Webflow: tạo trang (slug, tiền tố class luật P2, Body gắn class `body` — rules §4), thêm vào `.harness/config.json` (`pages`) và luật P0.
 
 ## 6. Dựng
 
