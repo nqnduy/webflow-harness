@@ -1,6 +1,14 @@
 {
+  "harness": "<commit SessionStart báo, vd 0465e87>",
   "checks": [
-    { "what": "", "breakpoint": "desktop|tablet|mobile", "expected": "", "actual": "", "pass": false, "how": "measured via ..." }
+    {
+      "what": "",
+      "breakpoint": "desktop|tablet|mobile",
+      "expected": "",
+      "actual": "",
+      "pass": false,
+      "how": "measured via ..."
+    }
   ],
   "result": "pass|fail"
 }

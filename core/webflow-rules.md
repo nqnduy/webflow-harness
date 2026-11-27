@@ -172,6 +172,7 @@ Global (instance) > div.body-inner
 - Sửa attribute/setting phần tử cũ có thể báo `[Conflict] … component map`: đặt ngay lúc tạo phần tử, hoặc ghi nhiều key trong **một** `set_settings`.
 - **Ghi class khi Designer đang mở trang khác thì canvas không cập nhật** (canvas giữ giá trị cũ; anh sửa tiếp trên canvas cũ có thể ghi đè ngược). Trước khi ghi: `designer_tool switch_page` sang đúng trang; canvas vẫn cũ thì reload Designer và đo lại trong `#site-iframe-next`.
 - CMS qua MCP (Collection List, bind): §14.
+- **Option của `<select>` (FormSelect) chỉ có lúc tạo**: setting không có key option để sửa sau. Đổi danh sách → tạo lại bằng `data_whtml_builder` (`<select>` + `<option>`, `before` phần tử cũ) rồi xoá phần tử cũ; sau đó gán lại **đúng chuỗi class cũ** (`set_style`, kể cả `w-select`) và `name` (builder đặt `Field`). Không đẩy danh sách sang JS. Trước khi kết luận "MCP không làm được", xem phần tử đó ban đầu được tạo bằng cách nào.
 
 ## 12. Dựng trang mới bằng copy section
 

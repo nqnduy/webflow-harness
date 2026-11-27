@@ -21,6 +21,7 @@ P="$1"
 
 doctor() {
    echo "Máy:"
+   [ -z "$(git -C "$H" status --porcelain)" ] && ok "harness sạch ($(git -C "$H" rev-parse --short HEAD))" || warn "harness còn sửa chưa commit: máy khác sẽ không có"
    [ "$H" = "$HOME/skills/webflow-harness" ] && ok "repo ở ~/skills/webflow-harness" || warn "repo ở $H — CLAUDE.md của project nạp @~/skills/webflow-harness/…, hãy clone/chuyển về đúng chỗ này"
    for c in git node npm python3 curl; do command -v $c >/dev/null && ok "$c" || warn "thiếu $c"; done
    node -e 'process.exit(+process.versions.node.split(".")[0] >= 22 ? 0 : 1)' 2>/dev/null && ok "node ≥ 22" || warn "node < 22 (figma-agent cần Node 22)"
@@ -38,6 +39,8 @@ doctor() {
    ls "$P"/.claude/rules/*-rules.md >/dev/null 2>&1 && ok "luật project .claude/rules/" || warn "thiếu .claude/rules/<project>-rules.md"
    grep -qs 'hooks/guard.mjs' "$P/.claude/settings.json" && ok "hook guard (PreToolUse)" || warn "chưa cài hook guard trong .claude/settings.json (INSTALL.md §4.5)"
    grep -qs 'hooks/stop-clean.mjs' "$P/.claude/settings.json" && ok "hook stop-clean (gate 13)" || warn "chưa cài hook stop-clean trong .claude/settings.json"
+   grep -qs 'hooks/session-start.mjs' "$P/.claude/settings.json" && ok "hook session-start (tự nối checks/skill, báo commit harness)" || warn "chưa cài hook session-start trong .claude/settings.json (chép khối hooks từ templates/.claude/settings.json)"
+   [ -d "$P/node_modules" ] || [ ! -f "$P/package.json" ] && ok "node_modules" || warn "chưa npm install"
    grep -qs '"protected"' "$P/.harness/config.json" && ok "config có protected (trang/class bảo vệ)" || echo "  · config chưa có \"protected\" (bỏ qua nếu project không có trang cần bảo vệ)"
    return 0
 }

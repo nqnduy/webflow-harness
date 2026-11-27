@@ -25,8 +25,9 @@ Luật chỉ viết mà không có bước kiểm thì sẽ bị bỏ qua (run-0
 
 Gate 3, 4, 6, 9 chạy một lệnh trên `<slug>?dev` (đã cuộn hết trang, tab ở mặt trước), ở từng viewport 1920/834/393:
 ```js
-const {runGates}=await import('http://localhost:3000/.harness/checks/run-gates.js?'+Date.now()); await runGates({ allow: '<textComponentAllow>' })
+const {runGates}=await import('http://localhost:3000/.harness/checks/run-gates.js?'+Date.now()); await runGates({ allow: '<textComponentAllow>', harness: '<commit>' })
 ```
+`<commit>` = dòng `webflow-harness @ …` hook SessionStart báo đầu session: mốc ghi kèm phiên bản check, lần sau check đổi thì biết số đổi do check hay do trang.
 `regressions` khác rỗng = có gate tệ hơn mốc → sửa trước khi báo xong. Kết quả đạt → lưu vào `<project>/.harness/baselines/<key>.json` làm mốc mới. Gate 13 chạy tự động bằng hook Stop; luật cấm (grid placement, trang/class bảo vệ, push, xoá) chặn bằng hook PreToolUse (`hooks/`).
 
 ## Báo cáo

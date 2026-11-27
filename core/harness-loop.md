@@ -15,7 +15,7 @@ Run (bằng chứng) nằm trong từng project: `.harness/runs/run-NNN-<slug>/`
 runs/run-NNN-<slug>/
 ├── task.md            yêu cầu của anh (nguyên văn) + phạm vi
 ├── execution.log      đã làm gì: tool call, thay đổi, ngắn gọn
-├── validation.json    kết quả đo: kỳ vọng vs thực tế, pass/fail
+├── validation.json    kết quả đo: kỳ vọng vs thực tế, pass/fail, "harness" = commit harness lúc đo
 └── retrospective.md   6 câu hỏi + bảng tóm tắt + Accept/Reject
 ```
 

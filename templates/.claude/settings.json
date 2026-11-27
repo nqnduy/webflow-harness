@@ -1,14 +1,34 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/skills/webflow-harness/hooks/session-start.mjs\"; if [ -f \"$f\" ]; then node \"$f\"; else echo '! Chưa có webflow-harness: git clone https://github.com/nqnduy/webflow-harness.git ~/skills/webflow-harness && ~/skills/webflow-harness/install.sh, rồi mở session mới'; fi"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "^(Bash|mcp__.+__data_.+)$",
-        "hooks": [{ "type": "command", "command": "node \"$HOME/skills/webflow-harness/hooks/guard.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/skills/webflow-harness/hooks/guard.mjs\"; [ ! -f \"$f\" ] || node \"$f\""
+          }
+        ]
       }
     ],
     "Stop": [
       {
-        "hooks": [{ "type": "command", "command": "node \"$HOME/skills/webflow-harness/hooks/stop-clean.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/skills/webflow-harness/hooks/stop-clean.mjs\"; [ ! -f \"$f\" ] || node \"$f\""
+          }
+        ]
       }
     ]
   }

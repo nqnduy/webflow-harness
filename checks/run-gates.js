@@ -5,14 +5,15 @@
 //   gate 9  stuck-elements (cần đã cuộn hết trang, tab ở mặt trước)
 // Dùng (trên <slug>?dev, đã cuộn hết trang):
 //   const {runGates}=await import('http://localhost:3000/.harness/checks/run-gates.js?'+Date.now());
-//   await runGates({ allow: '<textComponentAllow>' })
-// Trả { key, summary, regressions, details }. Kết quả chấp nhận được → lưu nguyên object vào
+//   await runGates({ allow: '<textComponentAllow>', harness: '<commit SessionStart báo>' })
+// Trả { key, valid, summary, regressions, details }. valid = false (rAF bị chặn, tab ở nền) → không lưu, đo lại.
+// Kết quả chấp nhận được → lưu nguyên object vào
 // <project>/.harness/baselines/<key>.json (Write) để lần sau so; regressions = gate có số lỗi tăng so với mốc.
 // ponytail: so theo số lượng, không so từng phần tử; cần chi tiết thì xem details.
 const base = 'http://localhost:3000/.harness/checks/';
 const load = (f) => import(`${base}${f}?${Date.now()}`);
 
-export async function runGates({ allow = '', slug = location.pathname, baseline = true } = {}) {
+export async function runGates({ allow = '', harness = '', slug = location.pathname, baseline = true } = {}) {
    const width = innerWidth;
    const key = `${slug.replace(/^\/|\/$/g, '') || 'home'}@${width >= 992 ? 'desktop' : width >= 768 ? 'tablet' : 'mobile'}`;
    const live = new DOMParser().parseFromString(await (await fetch(slug, { cache: 'no-store' })).text(), 'text/html');
@@ -35,6 +36,7 @@ export async function runGates({ allow = '', slug = location.pathname, baseline 
       regressions = prev?.summary
          ? Object.entries(summary).filter(([k, n]) => n > (prev.summary[k] ?? 0)).map(([k, n]) => `${k}: ${prev.summary[k] ?? 0} → ${n}`)
          : 'chưa có mốc (lưu kết quả này làm mốc nếu đạt)';
+      if (Array.isArray(regressions) && prev.harness && harness && prev.harness !== harness) regressions.push(`(mốc đo với harness ${prev.harness}, giờ ${harness}: check đổi có thể làm số đổi)`);
    }
-   return { key, width, at: new Date().toISOString().slice(0, 10), summary, regressions, details };
+   return { key, valid: !stuck.error, width, harness, at: new Date().toISOString().slice(0, 10), summary, regressions, details };
 }

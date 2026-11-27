@@ -136,7 +136,8 @@ Mẫu đang dùng (xem `src/config.js`, `vite.config.js`, `netlify.toml` của p
 
 ### 4.5 Hook (chặn luật dễ quên)
 
-`install.sh` chép `templates/.claude/settings.json` vào project nếu chưa có; project đã có `settings.json` thì installer không đụng tới, doctor báo thiếu → chép tay khối `hooks` từ template. Hai hook:
+`install.sh` chép `templates/.claude/settings.json` vào project nếu chưa có; project đã có `settings.json` thì installer không đụng tới, doctor báo thiếu → chép tay khối `hooks` từ template. `settings.json` được commit cùng project, nên máy khác pull về là có hook. Ba hook (thiếu harness thì guard/stop-clean tự bỏ qua, session-start in lệnh cài):
+- `hooks/session-start.mjs` (SessionStart): tự nối `.harness/checks`, tự link skill còn thiếu (hiện từ session sau), báo `webflow-harness @ <commit>` để ghi vào run (`validation.json` → `harness`) và baseline (`runGates({ harness })`), nhắc `npm install`, nhắc harness còn sửa chưa push.
 - `hooks/guard.mjs` (PreToolUse): **chặn** ghi `grid-column/row/area` qua MCP; **hỏi** trước khi ghi vào trang/class được bảo vệ, `git push`, `rm -rf` ngoài `/tmp`.
 - `hooks/stop-clean.mjs` (Stop): còn file tạm / log debug trong repo → không cho agent dừng một lần, kèm danh sách (gate 13).
 
@@ -156,13 +157,25 @@ node ~/skills/webflow-harness/checks/trigger-selectors.mjs     # chạy ở root
 
 ## 5. Chuyển máy / bàn giao — checklist
 
-- [ ] Máy mới đủ mục 1; repo ở `~/skills/webflow-harness`; `install.sh` đã chạy (từng profile nếu có).
-- [ ] Webflow: connector/MCP đăng nhập đúng workspace (3.1); mở được Designer kèm app bridge (3.2).
+**Máy cũ, trước khi đi:** `install.sh --doctor <project>` không còn dòng "harness còn sửa chưa commit"; harness và project đều đã push.
+
+**Máy mới (project đã nối harness, như ACT):**
+```bash
+mkdir -p ~/skills && git clone https://github.com/nqnduy/webflow-harness.git ~/skills/webflow-harness
+~/skills/webflow-harness/install.sh            # link skill (cần trước session đầu tiên)
+git clone <repo project> && cd <project> && npm install
+```
+Mở Claude Code trong project: hook SessionStart tự nối `.harness/checks` và báo commit harness. Còn lại là đăng nhập, mỗi máy tự làm một lần:
+- [ ] Webflow: connector/MCP đúng workspace (3.1); Designer kèm app bridge (3.2).
 - [ ] Figma: plugin cài, manifest import, panel DESIGN:OS Bridge mở trong file project (3.3).
-- [ ] Project: `install.sh <project>`; `npm install`; `npm run dev`; `?dev` nạp được `src/main.js` (console: "Connected to local dev server").
-- [ ] `install.sh --doctor <project>` toàn ✓; `trigger-selectors.mjs` mọi trang ok.
-- [ ] Người nhận đọc: `README.md` (2 lớp), `core/webflow-rules.md`, `core/quality-gates.md`, luật project, `docs/inventory.md` (kho tái sử dụng), `docs/tasks/active.md`.
-- [ ] Không chuyển: token/OAuth (mỗi người tự đăng nhập), `settings.local.json`, symlink `.harness/checks` (installer tự tạo).
+- [ ] Quyền push repo project (SSH key / `gh auth`) nếu sẽ push.
+- [ ] `npm run dev`; `?dev` nạp `src/main.js` (console: "Connected to local dev server").
+- [ ] `install.sh --doctor <project>` toàn ✓; `node ~/skills/webflow-harness/checks/trigger-selectors.mjs` mọi trang ok.
+
+**Mang theo nhờ git (không cần chép tay):** luật lõi, skill, check, hook (harness); `CLAUDE.md`, luật project, `docs/` (kho, task, quyết định, bài học), `.harness/runs` + `baselines` + `config.json`, `.claude/settings.json` (project).
+**Không mang (mỗi máy tự có):** token/OAuth, `settings.local.json`, symlink `.harness/checks`, memory cá nhân `~/.claude/projects/…` (mọi luật cần thiết phải nằm trong repo, không chỉ trong memory).
+
+Người nhận mới đọc: `README.md` (2 lớp), `core/webflow-rules.md`, `core/quality-gates.md`, luật project, `docs/inventory.md`, `docs/tasks/active.md`.
 
 ---
 

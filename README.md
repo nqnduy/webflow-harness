@@ -23,7 +23,7 @@ webflow-harness/
 │   ├── page-section-skeleton.md, animation-mastertimeline.md   khung JS section + animation
 │   └── webflow-mcp-speed-tips.md
 ├── skills/                webflow-page-intake (nhận trang: quét → duyệt → plan → cập nhật kho), webflow-section-build (+ scripts Figma trang/section/ảnh/đo canvas), review-layout, fix-bug
-├── hooks/                 guard.mjs (PreToolUse: chặn grid placement, hỏi trước khi ghi trang/class bảo vệ, git push, rm -rf), stop-clean.mjs (Stop: gate 13)
+├── hooks/                 guard.mjs (PreToolUse: chặn grid placement, hỏi trước khi ghi trang/class bảo vệ, git push, rm -rf), stop-clean.mjs (Stop: gate 13), session-start.mjs (SessionStart: tự nối `.harness/checks` + skill, báo commit harness)
 ├── checks/                run-gates (chạy gộp + so mốc), text-component, nested-class, orphan-lines, stack-gaps, section-audit, trigger-selectors, stuck-elements (+ README)
 └── templates/             CLAUDE.md, .claude/rules/project-rules.md, docs/, .harness/
 ```

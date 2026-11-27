@@ -2,6 +2,15 @@
 
 Mỗi lần sửa lớp chung: ngày, gì đổi, vì sao (run/feedback gốc). Mới nhất ở trên.
 
+## 2026-11-27 — Chuyển máy không gãy, ghi phiên bản check
+- `hooks/session-start.mjs` (mới, SessionStart): tự nối `.harness/checks`, tự link skill thiếu, báo `webflow-harness @ <commit>`, nhắc `npm install` / harness chưa push. Anh muốn sang máy khác chỉ tải skill + pull project là làm tiếp; trước đó quên `install.sh <project>` thì mọi check 404.
+- `templates/.claude/settings.json`: thêm SessionStart; guard/stop-clean tự bỏ qua khi máy chưa có harness (thay vì lỗi mỗi lệnh).
+- `checks/run-gates.js`: tham số `harness` ghi vào mốc; mốc khác commit → `regressions` ghi chú check đã đổi. Template run `validation.json` thêm `"harness"`. Thêm `valid` (false khi rAF bị chặn): lần đo mốc ACT đầu tiên `b2b@tablet` suýt lưu lỗi "tab ở nền" làm mốc. Anh hỏi `.harness/checks` bị ignore thì sao biết đã chạy gì: script ignore được, nhưng kết quả phải ghi được nó đo bằng bản nào.
+- `install.sh --doctor`: kiểm harness sạch (chưa commit = máy khác thiếu), hook session-start, `node_modules`. `INSTALL.md` §4.5, §5 viết lại theo luồng máy mới.
+
+## 2026-11-27 — Select option qua MCP
+- `core/webflow-rules.md` §11: option của FormSelect chỉ truyền lúc tạo → tạo lại bằng `data_whtml_builder`, giữ chuỗi class + sửa `name`. ACT: em kết luận sai "MCP không ghi được option" và đẩy danh sách bang sang JS; anh chỉ ra select ban đầu do MCP tạo → làm lại trong Webflow.
+
 ## 2026-11-27 — Nhận trang: quét, duyệt, plan, vòng đời tái sử dụng
 - `skills/webflow-page-intake` (mới): quét cả trang Figma Desktop + Mobile → đối chiếu kho → bảng section × 8 mặt (component, layout, assets, CMS, form, global, micro interaction, micro animation; R/E/N) → danh sách quyết định đánh số để anh duyệt → plan trang → dựng bằng `webflow-section-build` → cập nhật kho. Anh yêu cầu: không chỉ xong UI mà dùng lại trang cũ, scalable, tạo vòng đời tái sử dụng cho trang mới.
 - `scripts/figma-page.{sh,js}` (mới): mỗi section tiêu đề, chiều cao, component Figma × n, ảnh/vector, khối lặp, form, prototype interaction; tự đi xuống lớp bọc duy nhất.
