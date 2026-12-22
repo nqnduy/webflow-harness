@@ -2,6 +2,24 @@
 
 Mỗi lần sửa lớp chung: ngày, gì đổi, vì sao (run/feedback gốc). Mới nhất ở trên.
 
+## 2026-12-22 — Link giữa câu trong component `Text`
+- `core/webflow-rules.md` §5: chèn link vào prop `Content` bằng `parent_element_id.prop`; giới hạn với prop lồng (FAQ Item). (ACT, trang Pennsylvania.)
+
+## 2026-11-27 — Audit Tuition: căn trong thẻ, form, tương phản
+- rules §8: khối con FIXED chiều cao trong thẻ lặp giữ height; hàng FIXED N cột + SPACE_BETWEEN = track calc + space-between; đo cùng phần tử con ở mọi thẻ anh em. (ACT run-011: giá 3 thẻ lệch, bước Enroll lệch 19/38px.)
+- rules §11: whtml đặt class `<form>` lên Form Block → gắn lại class cho FormForm, Form Block margin 0. (ACT: mô tả dính ô chọn bang.)
+- rules §7: khối chép sang nền khác kiểm tương phản; bộ màu tương ứng hoặc `filter: invert` khi anh đồng ý. (ACT: logo đen trên hero ảnh tối.)
+- lessons §2: hai bài học trên.
+
+## 2026-11-27 — Nhận trang Tuition: bài học MCP/Figma
+- `core/webflow-rules.md` §4: Body không gắn class qua MCP được (`set_style` lỗi, `duplicateOf` ra Body trống) → gắn trong Designer.
+- `skills/webflow-section-build` §4 + lessons §1: xuất SVG một node mỗi lần `exec-js` (nhiều node treo >120s, giữ khoá ghi file).
+- lessons §3: `data_whtml_builder` bỏ chữ heading có `<br>` → `set_text` với `\n` sau + `white-space: pre-line` trên div bọc (`\n` không thành `<br>`).
+- lessons §6: `data_whtml_builder` với combo chưa tồn tại → tạo combo trước bằng `create_style` rỗng.
+- lessons §3: tiêu đề thẻ xem trang đã làm dựng thế nào (Heading thật hay `Text`) trước khi chọn.
+- `core/webflow-rules.md` §5 + lessons §3: map text style Figma → class, đọc tên style trước khi gọi "lệch thang" (anh bắt em đề xuất class mới thừa).
+- lessons §9: đo ở tab riêng (`tabs_create`), không điều hướng tab Designer của anh.
+
 ## 2026-11-27 — Body có class `body`
 - `core/webflow-rules.md` §4: Body element luôn có class `body`; cây khung trang bắt đầu từ `Body.body`. `run-gates` thêm `bodyClass`; skill page-intake nhắc lúc tạo trang. ACT: anh thấy các trang em tạo (PMC, Certification, About) có Body không class; JS khoá cuộn khi mở menu dùng `.body` nên trên các trang đó trang sau menu vẫn cuộn.
 - `run-gates`: key mốc đổi `/` thành `_` (trang trong folder, vd `/program/x` → `program_x@desktop.json`), trước đó sinh đường dẫn thư mục con không lưu được.

@@ -12,6 +12,8 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 - **Ảnh không đúng size gốc / chưa nén / thiếu alt.** *Xuất ×2 size gốc Figma, webp/avif, alt tiếng Anh.* (§7)
 - **`clip-path` gõ `polygon()`.** *Chỉ `url(#id)` ở Custom properties.* (§7)
 
+- **Xuất nhiều SVG trong một `figma.sh exec-js` treo >120s, khoá ghi của file bị giữ** (ACT Tuition; gỡ bằng `figma-agent job <id> --force-release`). *Một node mỗi lần gọi, `exportAsync({format:'SVG_STRING'})` ~20ms.* (skill section-build §4)
+
 ## 2. Đối chiếu Figma
 - **Chỉ liệt kê luật thay vì so sánh.** *Đối chiếu từng giá trị Figma với Webflow để tìm chỗ lệch.* (§9)
 - **Sửa gap vì thấy khác Figma, trong khi gap đó đang bù cho spacing bên cạnh.** *Đo khoảng render trước khi sửa.* (§9)
@@ -21,11 +23,16 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 - **Line-height heading Mobile chưa khớp Figma mobile.** *Sửa ở class dùng chung*, theo frame mobile. (§5)
 - **Figma weight 550 quy về 500.** *550 → `fw-semi` (600).* (§5)
 
+- **Chỉ đo đỉnh khối, bỏ qua căn trong thẻ.** Giá 3 thẻ lệch nhau (Figma khối giá FIXED 186px), 3 bước Enroll lệch 19/38px (Figma SPACE_BETWEEN). *Đo cùng phần tử con ở mọi thẻ anh em; đọc layoutSizing FIXED và primaryAxisAlign của khung cha.*
+- **Logo đen chép sang hero ảnh tối.** Gate không kiểm tương phản. *Xem screenshot từng section; khối chép từ trang khác phải kiểm màu nền mới.*
 ## 3. Chữ
 - **Dựng chữ bằng `div.txt` gõ tay (whtml) thay vì instance `Text`** (ACT run-009, anh bắt trên 2 trang). *Mọi chữ thường là instance `Text`; kiểm bằng `checks/text-component.js` trước khi báo xong.* (§5, gate 3)
 - **Chữ đậm giữa câu.** *Text Block `div.txt` + `Strong.fw-semi`, không component; thêm vào `allow`.* (§5)
 - **Chữ mồ côi ở chữ thường (không chỉ tiêu đề).** *Quét cả `.txt` ở 1920/834/393. Chữ không có div bọc riêng → thêm div `-label`/`-txt`; sửa selector JS `:scope > .txt` theo.* (§5, gate 4)
 - **Một `max-width` cho class bọc nhiều câu khác độ dài không sửa hết mồ côi.** *`text-wrap: pretty` trên `.txt` (anh duyệt), phần còn lại báo anh.* (§5)
+- **Đề xuất class mới cho cỡ chữ "lệch thang" trong khi class sẵn có khớp** (ACT Tuition, anh bắt). *Đọc tên text style Figma (`getStyleByIdAsync(textStyleId).name`) rồi map: sans heading → Standard + `heading hN`, label sans → Standard + `label`, label mono → Label `label mono fw-med`.* (§5)
+- **`data_whtml_builder` bỏ mất chữ của heading có `<br>`.** *Dựng xong thì `data_element_tool > set_text` với `\n`; `\n` ra ký tự xuống dòng thật (không phải `<br>`) nên div bọc tiêu đề cần `white-space: pre-line`, đo lại số dòng.*
+- **Tiêu đề thẻ: chọn sai kiểu phần tử.** *Xem trang đã làm dựng cùng vai trò thế nào trước (ACT: Heading thật `h3.heading h6 h5-mb`, không phải `Text`).* (§5)
 
 ## 4. Layout
 - **Set width cứng cho từng cột** khi chỉ cần chia đều. *FILL nhiều phần tử cùng hàng → cha `repeat(N, minmax(0,1fr))`.* (§8)
@@ -68,6 +75,8 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 - **Class thừa còn sót khi copy section.** *Dọn sau khi copy.* (§6, §12)
 - **Ghi class khi Designer đang ở trang khác → canvas giữ giá trị cũ, anh thấy layout sai.** *`switch_page` trước khi ghi; canvas cũ thì reload Designer.* (§11, gate 1)
 - **CMS help text viết tiếng Việt.** *Tiếng Anh.* (§14)
+- **`data_whtml_builder` tạo phần tử với combo chưa tồn tại (vd `x` + `hidden-mb`) → phần tử không có style.** *Tạo combo trước: `create_style` name=`hidden-mb`, parent_style_names=[`x`], properties rỗng.*
+- **`set_style` trên Body báo "This element doesn't support styles"; trang `create_page duplicateOf` có Body không class.** *Gắn class trong Designer (Navigator → Body → gõ class).* (§4)
 
 ## 7. Animation
 - **Thiếu counter ở các số thống kê.** *`CountUp` cho mọi stat*; không đếm số bước ("01") và giá tiền.
@@ -93,6 +102,7 @@ Lỗi đã gặp và cách tránh, gom từ các project. Mỗi dòng: **lỗi**
 
 ## 9. Quy trình
 - Làm tuần tự từng section, xong section nào audit section đó. Một section không được chạy quá lâu.
+- **Thay mất tab Designer của anh khi đi đo** (ACT Tuition). *Không `navigate` tab Designer của anh; đo ở tab riêng (`tabs_create`).*
 - Kiểm đang dùng MCP hay trình duyệt; anh cần thấy MCP Bridge App mở trong Webflow.
 - Bug anh báo ở một chỗ → *quét và sửa cùng loại lỗi trên mọi trang mới, mọi breakpoint*, không chỉ chỗ trong ảnh.
 - Tự cập nhật lõi/luật project/skill/check sau mỗi bài học; không nhắc tên dự án khác trong luật project.

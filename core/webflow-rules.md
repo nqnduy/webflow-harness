@@ -45,7 +45,7 @@ Body.body > Global (instance) + div.body-inner
    ├─ div.<trang>-cta-wrap > Section CTA
    └─ div.<trang>-footer > Footer
 ```
-- **Body element luôn có class `body`** (cùng tên với trang mẫu của site). Trang tạo mới qua MCP/Designer có Body trống class → gắn ngay khi tạo trang. JS dùng `.body` để khoá cuộn khi mở menu và nhả khoá cuộn lúc tải trang; thiếu class thì trang vẫn cuộn sau menu. Check: `run-gates` → `bodyClass`.
+- **Body element luôn có class `body`** (cùng tên với trang mẫu của site). Trang tạo mới qua MCP/Designer có Body trống class → gắn ngay khi tạo trang. JS dùng `.body` để khoá cuộn khi mở menu và nhả khoá cuộn lúc tải trang; thiếu class thì trang vẫn cuộn sau menu. Check: `run-gates` → `bodyClass`. MCP không gắn được: `set_style` trên Body báo "This element doesn't support styles", trang `create_page duplicateOf` cũng ra Body không class → gắn trong Designer (chọn Body ở Navigator → gõ class).
 - Con trực tiếp của `section`: `container.grid`, `section-edge`, và lớp nền/trang trí **phủ cả section** (absolute, `inset 0` hoặc theo %). Còn lại nằm trong `container.grid`.
 - Nền/ảnh tràn: **xem design để quyết**, không có mặc định:
   - Phủ cả section, gồm cả vùng padding trên/dưới của section → con của `section` (ngoài container), vd `b2b-partner-bg`.
@@ -64,6 +64,7 @@ Body.body > Global (instance) + div.body-inner
 
 - **Chữ thường = instance `Text`**: `Content`; `Variant` = `Standard` (Sans) / `Label` (mono) / `Heading` (serif); `Class` = chỉ class dùng chung (không `txt`, không class section): `fs-*`, `fs-*-tb|-mb`, `fw-*`, `label mono`, hoặc `heading hN|display-*`. Xuống dòng cứng = `\n` trong Content (ra `<br>`). **Kiểm bắt buộc:** `checks/text-component.js` (quality gate).
 - **Ngoại lệ duy nhất:** đoạn có chữ đậm **giữa câu** (Content của `Text` không chứa được phần tử con) → Text Block `div.txt fs-*` (không component) + `Strong` gắn class weight theo Figma (550 → `fw-semi`) bên trong. Cụm đậm đứng riêng dòng thì vẫn là `Text` riêng với class weight. Thêm div bọc của đoạn vào `allow` của `text-component.js`.
+  - **Link giữa câu trong `Text` thì làm được**, không cần đổi sang Text Block: đặt `Content` = phần chữ trước link, rồi `data_element_builder` với `parent_element_id: {component: <pageId>, element: <instance>, prop: <id prop Content>}`, `append` link, rồi `append` `span` chứa phần chữ sau link. `TextLink` không nhận con (cần bọc thì `span` > `TextLink`). Không chạy khi prop đi qua `Text` lồng trong component khác (vd Answer của FAQ Item: báo "Text prop not found") → thử chèn trước khi cắt chữ gốc.
 - Mỗi `Text` nằm trong div bọc `<trang>-<s>-<vai trò>` (`-label`, `-desc`, `-txt`); màu, max-width, margin của section đặt trên div bọc. Chữ nằm thẳng trong row/item (không có div bọc riêng) → thêm div bọc thì mới chỉnh được ngắt dòng; selector JS kiểu `:scope > .txt` phải sửa theo.
 - Tiêu đề section = Heading thật (`heading h2`…) trong `div.<trang>-<s>-title`. Cấp thẻ theo cấu trúc trang, cỡ theo combo. Xuống dòng cứng bằng xuống dòng trong chữ.
 - **Ngắt dòng (tiêu đề và chữ thường, mọi breakpoint):**
@@ -73,6 +74,7 @@ Body.body > Global (instance) + div.body-inner
   - **`max-width` không sửa được** (dòng trước dài hơn dòng mồ côi nên thu hẹp không đẩy chữ xuống, thường gặp cả ở Desktop): nối cụm không được tách bằng khoảng trắng không ngắt (nbsp, `\u00A0`) trong chữ, vd `Allied Health Education`, `and offerings`. Chỉ nối cụm danh từ / tên riêng / cụm cuối câu; không nối cả câu.
   - **Kiểm:** `checks/orphan-lines.js` ở 1920 / 834 / 393 cho cả `.heading` và `.txt`, rồi xem lại bằng mắt xem có ngắt đúng nghĩa không.
 - **Weight** chỉ qua `fw-reg|med|semi|bold` (400/500/600/700). **Figma 550 → `fw-semi` (600).** `.txt` gốc = 400, không ghi `fw-reg`. Nhãn mono 500 → `label mono fw-med`. Heading weight theo combo cấp.
+- **Text style Figma → class:** đọc tên style (`figma.getStyleByIdAsync(node.textStyleId).name`) trước khi coi một cỡ là "lệch thang". Heading sans (`Sans/Heading/hN`) = Text Standard + `heading hN` (`.txt` đứng sau `.heading` trong CSS nên vẫn sans); label sans = Standard + `label` (không `mono`); label mono = Label + `label mono fw-med`. Bảng tên style của site: luật project.
 - **Cỡ Mobile của `Text`:** lấy bậc theo Figma desktop (14 xs, 16 sm, 18 md, 20 lg, 24 xxl). Nếu Figma mobile ≠ cỡ Mobile mặc định của bậc, thêm đúng một combo: 12 → `fs-xs-mb`, 14 → `fs-sm-mb`, 16 → `fs-md-mb`, 18 → `fs-lg-mb`, 22 → `fs-xxl-mb` (vd desktop 16 / mobile 16 → `fs-sm fs-md-mb`). Cỡ khác bảng → hỏi anh. Thang chữ cụ thể: luật project.
 - **Cỡ Mobile của Heading:** combo `hN-mb` trên chuỗi heading, vd `heading h2 h1-mb`. Chuỗi combo phải tồn tại trước khi gắn: tạo `.heading.h2.h2-mb`… rỗng nếu `set_style` báo "styles not found".
 
@@ -95,6 +97,7 @@ Body.body > Global (instance) + div.body-inner
 - Cấu trúc: `div.<p>-img-wrap` (tỉ lệ `aspect-ratio a / b`, overflow, hình cắt, nền) > `div.<p>-img` > `Image`. Logo: `div.<p>-logo` > `Image.img-df.img-h`. Hai bản Desktop/Mobile: hai div `hidden-mb` / `only-mb` cạnh nhau. Không dùng `background-image` cho ảnh nội dung.
 - Ảnh trong component nhận qua prop `image`.
 - Asset khác màu (logo xanh → đen): tìm bản tương ứng bằng hình dạng + kích thước (so alpha mask), không đoán theo tên file.
+- Khối chép sang nền khác (logo/icon từ trang nền sáng sang ảnh/nền tối): kiểm độ tương phản trên screenshot; dùng bộ màu tương ứng, hoặc `filter: invert(100%)` trên div bọc khi anh đồng ý.
 - **SVG** icon/hình đơn sắc: phần tử DOM `svg` class `svg`, `viewBox` gốc, `width="100%"`, không `height`, `fill="none"`, path `currentColor`; màu và kích thước trên div bọc `-ic`; trang trí thêm `aria-hidden="true"`. Không dùng Image/HtmlEmbed cho vector. **Icon luôn xuất SVG thẳng từ Figma**, không tự vẽ lại, không dựng bằng div line.
 - Hình đặc trưng của brand (chấm/bullet/tick có hình riêng): luật project. Thấy phần tử nào khác node Figma (tròn thay elip, w = h, không xoay) → mở node kiểm lại trước khi giữ.
 - **Hình cắt:** `<clipPath clipPathUnits="objectBoundingBox">` chuẩn hoá 0–1 trong `.svg-embed`; gắn bằng `clip-path: url(#id)` trên **class** (hiện ở Style panel > Custom properties; MCP `update_style` ghi vào đó). Không gõ `polygon()`/`inset()` mới. So hình cần cắt với clipPath có sẵn (danh sách: luật project): giống thì dùng lại, khác thì thêm clipPath mới, không sửa path đang dùng. Hình đổi theo breakpoint → ghi `clip-path` khác ở breakpoint đó.
@@ -114,6 +117,8 @@ Body.body > Global (instance) + div.body-inner
   - FIXED đúng N cột → con của `container.grid`: chỉ trải N cột; trong cha khác: `calc` N cột (mục 1).
   - FIXED kích thước nội tại (icon, logo, avatar, vòng, ô số, nút, hình trang trí) → rem.
   - FIXED khối chữ không khớp cột → `max-width` rem trên div bọc chữ; kiểm chỗ ngắt dòng.
+  - Khối con FIXED **chiều cao** trong thẻ lặp (vd khối giá cố định 186px) → giữ height đó: chữ ở các thẻ cùng hàng thẳng nhau. Đo **cùng một phần tử con ở mọi thẻ anh em** (y so với thẻ), không chỉ đo đỉnh thẻ.
+  - Hàng FIXED N cột + `SPACE_BETWEEN` → track `calc` N cột + `justify-content: space-between`, không chia `1fr` đều (lệch khoảng cách giữa các ô).
 - Track lưới dùng `fr` / `calc` theo biến cột, không track rem. Lưới con tạo qua MCP luôn ghi `grid-template-rows: auto` (hoặc đúng số hàng).
 - So cột Figma: lấy **phần tử con rộng nhất** (thường là tiêu đề), không lấy khung bọc; luôn kiểm chỗ ngắt dòng sau khi đổi.
 - Lớp trang trí: absolute trong khối của nó, đơn vị % của cha (+ `aspect-ratio`); nội dung chữ/nút không absolute. Lớp xoay sát mép màn hình (blob) ở Mobile: bounding box sau khi xoay không được vượt viewport (trang rộng thêm vài px, nút menu header bị cắt) → kiểm `documentElement.scrollWidth` = viewport.
@@ -173,6 +178,7 @@ Body.body > Global (instance) + div.body-inner
 - Sửa attribute/setting phần tử cũ có thể báo `[Conflict] … component map`: đặt ngay lúc tạo phần tử, hoặc ghi nhiều key trong **một** `set_settings`.
 - **Ghi class khi Designer đang mở trang khác thì canvas không cập nhật** (canvas giữ giá trị cũ; anh sửa tiếp trên canvas cũ có thể ghi đè ngược). Trước khi ghi: `designer_tool switch_page` sang đúng trang; canvas vẫn cũ thì reload Designer và đo lại trong `#site-iframe-next`.
 - CMS qua MCP (Collection List, bind): §14.
+- `<form class=…>` qua `data_whtml_builder`: class rơi vào Form Block (div `.w-form`), thẻ `<form>` không có class → gap/flex của form không áp lên con. Sau khi dựng: gắn class lên phần tử FormForm, Form Block dùng class riêng `margin-bottom: 0` (`.w-form` mặc định 15px).
 - **Option của `<select>` (FormSelect) chỉ có lúc tạo**: setting không có key option để sửa sau. Đổi danh sách → tạo lại bằng `data_whtml_builder` (`<select>` + `<option>`, `before` phần tử cũ) rồi xoá phần tử cũ; sau đó gán lại **đúng chuỗi class cũ** (`set_style`, kể cả `w-select`) và `name` (builder đặt `Field`). Không đẩy danh sách sang JS. Trước khi kết luận "MCP không làm được", xem phần tử đó ban đầu được tạo bằng cách nào.
 
 ## 12. Dựng trang mới bằng copy section

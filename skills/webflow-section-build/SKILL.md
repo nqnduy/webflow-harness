@@ -67,6 +67,8 @@ Dải chéo ở đáy section trước → `section-edge` ở đầu section nà
 2. `~/skills/webflow-harness/skills/webflow-section-build/scripts/upload-asset.py /tmp/wf-img/<tên>.webp /tmp/wf-img/<tên>.json` → phải in `201`.
 3. Tạo `Image` (`img-df` + combo, `set_image_asset` với `alt_text`) trong `-img`.
 
+SVG (icon, vạch, hoạ tiết): **mỗi lần `figma.sh exec-js` chỉ xuất một node** bằng `exportAsync({format:'SVG_STRING'})` (~20ms). Nhiều node trong một script từng treo quá 120s và giữ khoá ghi của file (phải `figma-agent job <id> --force-release`).
+
 Node ảnh = lớp `fill IMAGE` (thường `RECTANGLE "image"`), không xuất cả group có mask (mask làm bằng clipPath).
 
 ## 5. Grid child trong Designer (trình duyệt của app)
